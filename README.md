@@ -1,72 +1,172 @@
-# Level Up — Personal Study Tracker
+# 🚀 Level Up – Personal Study & Developer Growth Tracker
 
-A Pomodoro timer, task list, progress heatmap, coding-stats log, and reading/skills
-tracker, built with Next.js + Tailwind. All data is stored in your browser's
-localStorage — there's no backend, no database, no login, and nothing is sent
-anywhere. It's entirely private to whatever browser/device you use it on.
+**Level Up** is an all-in-one productivity dashboard designed for students and developers. It helps you stay consistent by combining focus sessions, task management, coding progress, learning goals, and detailed analytics into a single clean interface.
 
-## Run it locally
+🌐 **Live Demo:** https://levelup-w4ef.onrender.com/
+
+---
+
+## ✨ Features
+
+### 🍅 Pomodoro Timer
+- Adjustable focus, short break, and long break durations
+- Start, pause, and reset timer
+- Session tracking
+- Focus statistics
+
+### ✅ Task Manager
+- Create and manage daily tasks
+- Priority tags
+- Mark tasks as completed
+- Simple and distraction-free interface
+
+### 📊 Progress Dashboard
+- GitHub/LeetCode-inspired contribution heatmap
+- Daily, weekly, monthly, and yearly statistics
+- Focus time analytics
+- Productivity overview
+
+### 💻 Coding Tracker
+Track coding progress across multiple platforms:
+- LeetCode
+- Codeforces
+- CodeChef
+- HackerRank
+- GeeksforGeeks
+- Any custom platform
+
+Monitor:
+- Problems solved
+- Easy / Medium / Hard breakdown
+- Daily coding activity
+
+### 📚 Learning Tracker
+Track your learning journey:
+- Reading sessions
+- English practice
+- Skill development
+- Learning streaks
+- Daily progress
+
+---
+
+## 🛠️ Tech Stack
+
+- **Next.js**
+- **React**
+- **TypeScript**
+- **Tailwind CSS**
+- **Chart.js / Recharts**
+- **LocalStorage** for persistent data
+
+---
+
+## 🚀 Getting Started
+
+Clone the repository
+
+```bash
+git clone https://github.com/your-username/level-up.git
+cd level-up
+```
+
+Install dependencies
 
 ```bash
 npm install
+```
+
+Run the development server
+
+```bash
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open:
 
-## Deploy for free (Vercel)
+```
+http://localhost:3000
+```
 
-This is the easiest path since it's just a static-ish Next.js app with no server
-dependencies or paid APIs.
+---
 
-1. Push this folder to a new GitHub repo (private is fine):
-   ```bash
-   cd study-tracker
-   git init
-   git add .
-   git commit -m "Initial commit"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/study-tracker.git
-   git push -u origin main
-   ```
-2. Go to https://vercel.com, sign in with GitHub, click **Add New → Project**,
-   and import the repo. Leave all settings as default (Vercel auto-detects
-   Next.js) and click **Deploy**.
-3. You'll get a free `your-project.vercel.app` URL in about a minute. That's it —
-   no environment variables, no database setup needed.
+## 📂 Project Structure
 
-Alternative if you don't want GitHub involved at all: install the Vercel CLI
-(`npm i -g vercel`) and run `vercel` from this folder — it'll deploy directly
-from your machine.
+```
+app/
+components/
+hooks/
+lib/
+public/
+styles/
+```
 
-## Add it to your phone's home screen
+---
 
-Once deployed, open the Vercel URL on your phone and use "Add to Home Screen"
-(Safari) or "Install app" (Chrome). It'll behave like a lightweight app icon.
+## 💾 Data Storage
 
-## Important: data lives per-browser
+Level Up currently uses **Browser LocalStorage**.
 
-Since everything is saved to localStorage with no backend, your data on your
-laptop's Chrome and your phone's Safari are **two separate datasets** — they
-won't sync. If you want cross-device sync later, the natural next step is
-adding a free Supabase project (Postgres + auth, generous free tier) — happy
-to help wire that in when you're ready. For now this keeps things simple,
-free, and instantly deployable.
+- ✅ No account required
+- ✅ No backend
+- ✅ No database
+- ✅ Completely private
+- ✅ Works offline after loading
 
-## Tabs
+> **Note:** Data is stored locally on your browser. It will not sync across devices.
 
-- **Focus** — Pomodoro timer with adjustable focus/break/long-break lengths.
-  Sessions are logged automatically and feed the Progress tab.
-- **Tasks** — a daily to-do list with priority tags.
-- **Progress** — a GitHub/LeetCode-style contribution heatmap plus
-  day/week/month/year stat rollups and a focus-minutes chart.
-- **Coding Stats** — manually log solved counts per platform (LeetCode,
-  Codeforces, etc.) with an easy/medium/hard breakdown ring.
-- **Learning** — log daily reading (English practice, news, books) and track
-  the status of skills you're currently building.
+---
 
-## Resetting data
+## 🎯 Roadmap
 
-Data lives under a few localStorage keys prefixed `st-` (`st-pomodoro`,
-`st-tasks`, `st-coding`, `st-learning`). Clearing your browser's site data for
-this URL will reset everything.
+- [ ] User Authentication
+- [ ] Cloud Sync (Supabase/Firebase)
+- [ ] Calendar View
+- [ ] Mobile App
+- [ ] Daily Goal Notifications
+- [ ] CSV Export
+- [ ] AI Productivity Insights
+- [ ] Automatic LeetCode Integration
+- [ ] GitHub Contribution Sync
+- [ ] Reading Analytics
+- [ ] Habit Tracker
+- [ ] Dark/Light Themes
+
+---
+
+## 🌟 Why Level Up?
+
+Most productivity apps focus on **one thing**.
+
+Level Up combines everything that matters for students and developers:
+
+- 🍅 Focus Sessions
+- ✅ Daily Tasks
+- 📈 Productivity Analytics
+- 💻 Coding Progress
+- 📚 Reading Tracker
+- 🚀 Skill Development
+
+Everything in one place.
+
+---
+
+## 🤝 Contributing
+
+Contributions, suggestions, and feature requests are always welcome!
+
+Feel free to fork the repository and submit a pull request.
+
+---
+
+## 📜 License
+
+This project is licensed under the MIT License.
+
+---
+
+## ⭐ Support
+
+If you found this project useful, consider giving it a ⭐ on GitHub!
+
+It helps others discover the project and motivates future development.
