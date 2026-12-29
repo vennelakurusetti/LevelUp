@@ -2,6 +2,15 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+
+// Account data stays out of the original guest storage keys.
+export function useAccountStorage() {
+  for (const store of [useTaskStore, usePomodoroStore, useCodingStore, useLearningStore]) {
+    store.persist.setOptions({ storage: {
+      getItem: () => null, setItem: () => {}, removeItem: () => {},
+    } });
+  }
+}
 import {
   CodingLogEntry,
   CodingPlatform,

@@ -111,7 +111,7 @@ export default function TasksPage() {
 
   return (
     <div>
-      <PageHeading title="Daily tasks" subtitle="Start fresh each day. Past lists are saved in this browser." />
+      <PageHeading title="Daily tasks" subtitle="Start fresh each day. Choose a date to review past lists." />
 
       {hydrated && <div className="mb-5 flex flex-wrap items-center gap-3 text-sm">
         <select aria-label="Task history" value={history} onChange={(e) => setHistory(e.target.value)}
