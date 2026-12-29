@@ -41,8 +41,8 @@ export function buildDailyActivity(
   }
 
   for (const t of tasks) {
-    if (!t.done || !t.completedAt) continue;
-    const d = t.completedAt.slice(0, 10);
+    if (t.removedAt || !t.done || !t.completedAt) continue;
+    const d = toISODate(new Date(t.completedAt));
     const e = map.get(d);
     if (e) e.tasksCompleted += 1;
   }

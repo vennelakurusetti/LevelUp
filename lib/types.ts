@@ -23,6 +23,8 @@ export interface Task {
   done: boolean;
   priority: Priority;
   createdAt: string;
+  dateISO?: string;
+  removedAt?: string;
   completedAt: string | null;
 }
 

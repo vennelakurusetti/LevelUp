@@ -76,6 +76,7 @@ export const useTaskStore = create<TaskState>()(
               text,
               done: false,
               priority,
+              dateISO: todayISO(),
               createdAt: new Date().toISOString(),
               completedAt: null,
             },
@@ -95,7 +96,11 @@ export const useTaskStore = create<TaskState>()(
           ),
         })),
       deleteTask: (id) =>
-        set((state) => ({ tasks: state.tasks.filter((t) => t.id !== id) })),
+        set((state) => ({
+          tasks: state.tasks.map((t) =>
+            t.id === id ? { ...t, removedAt: new Date().toISOString() } : t
+          ),
+        })),
       editTask: (id, text) =>
         set((state) => ({
           tasks: state.tasks.map((t) => (t.id === id ? { ...t, text } : t)),

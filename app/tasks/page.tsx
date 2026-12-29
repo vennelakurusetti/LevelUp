@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { format, parseISO } from "date-fns";
 import { Check, Plus, Trash2 } from "lucide-react";
 import { useTaskStore, useHydrated } from "@/lib/store";
 import { Priority, Task } from "@/lib/types";
 import { Button, Card, Eyebrow, PageHeading } from "@/components/ui";
-import { cn } from "@/lib/utils";
+import { cn, todayISO, toISODate } from "@/lib/utils";
 
 const PRIORITY_META: Record<Priority, { label: string; color: string }> = {
   high: { label: "High", color: "#E8604C" },
@@ -13,7 +14,7 @@ const PRIORITY_META: Record<Priority, { label: string; color: string }> = {
   low: { label: "Low", color: "#4FD1C5" },
 };
 
-function TaskRow({ task }: { task: Task }) {
+function TaskRow({ task, locked }: { task: Task; locked: boolean }) {
   const toggleTask = useTaskStore((s) => s.toggleTask);
   const deleteTask = useTaskStore((s) => s.deleteTask);
   const meta = PRIORITY_META[task.priority];
@@ -21,6 +22,7 @@ function TaskRow({ task }: { task: Task }) {
   return (
     <div className="group flex items-center gap-3 border-b border-surface-line/60 px-1 py-3 last:border-0">
       <button
+        disabled={locked}
         onClick={() => toggleTask(task.id)}
         className={cn(
           "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors",
@@ -33,7 +35,7 @@ function TaskRow({ task }: { task: Task }) {
 
       <span
         className={cn(
-          "flex-1 text-[13.5px]",
+          "min-w-0 flex-1 break-words text-[13.5px]",
           task.done ? "text-faint line-through" : "text-ivory"
         )}
       >
@@ -47,13 +49,13 @@ function TaskRow({ task }: { task: Task }) {
         {meta.label}
       </span>
 
-      <button
+      {!locked && <button
         onClick={() => deleteTask(task.id)}
-        className="text-faint opacity-0 transition-opacity hover:text-coral group-hover:opacity-100"
-        aria-label="Delete task"
+        className="text-faint hover:text-coral"
+        aria-label="Remove task"
       >
         <Trash2 size={15} />
-      </button>
+      </button>}
     </div>
   );
 }
@@ -65,8 +67,40 @@ export default function TasksPage() {
   const [text, setText] = useState("");
   const [priority, setPriority] = useState<Priority>("med");
 
-  const pending = useMemo(() => tasks.filter((t) => !t.done), [tasks]);
-  const done = useMemo(() => tasks.filter((t) => t.done), [tasks]);
+  const [today, setToday] = useState(todayISO);
+  const [history, setHistory] = useState("");
+  useEffect(() => {
+    let timer: number;
+    function refresh() {
+      window.clearTimeout(timer);
+      setToday(todayISO());
+      const midnight = new Date();
+      midnight.setHours(24, 0, 0, 0);
+      timer = window.setTimeout(refresh, Math.max(1, midnight.getTime() - Date.now()));
+    }
+    refresh();
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+
+  const days = useMemo(() => {
+    const groups = new Map<string, Task[]>();
+    for (const task of tasks) {
+      const day = task.dateISO ?? toISODate(new Date(task.createdAt));
+      if (!groups.has(day)) groups.set(day, []);
+      groups.get(day)!.push(task);
+    }
+    return groups;
+  }, [tasks]);
+  const list = days.get(history || today) ?? [];
+  const pending = list.filter((t) => !t.removedAt && !t.done);
+  const done = list.filter((t) => !t.removedAt && t.done);
+  const removed = list.filter((t) => t.removedAt);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -77,9 +111,21 @@ export default function TasksPage() {
 
   return (
     <div>
-      <PageHeading title="Tasks" subtitle="What needs to get done today, ranked by what matters." />
+      <PageHeading title="Daily tasks" subtitle="Start fresh each day. Past lists are saved in this browser." />
 
-      <Card className="mb-5 px-5 py-5">
+      {hydrated && <div className="mb-5 flex flex-wrap items-center gap-3 text-sm">
+        <select aria-label="Task history" value={history} onChange={(e) => setHistory(e.target.value)}
+          className="rounded-lg border border-surface-line bg-surface-high px-3 py-2 text-ivory">
+          <option value="">Today · {format(parseISO(today), "MMM d, yyyy")}</option>
+          {Array.from(days.keys()).sort().reverse().filter(d => d !== today).map(d =>
+            <option key={d} value={d}>{format(parseISO(d), "EEE, MMM d, yyyy")}</option>
+          )}
+        </select>
+        {history && <button className="text-amber" onClick={() => setHistory("")}>Back to today</button>}
+        <span className="text-muted">{done.length} of {pending.length + done.length} completed</span>
+      </div>}
+
+      {!history && <Card className="mb-5 px-5 py-5">
         <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
           <input
             value={text}
@@ -114,29 +160,33 @@ export default function TasksPage() {
             </Button>
           </div>
         </form>
-      </Card>
+      </Card>}
 
       <div className="grid gap-5 md:grid-cols-2">
         <Card className="px-5 py-4">
-          <Eyebrow>Pending — {hydrated ? pending.length : "–"}</Eyebrow>
+          <Eyebrow>{history ? "Unfinished" : "Pending"} — {hydrated ? pending.length : "–"}</Eyebrow>
           {hydrated && pending.length === 0 && (
             <p className="py-6 text-center text-[13px] text-faint">
-              Nothing pending. Add a task above to get started.
+              {done.length ? "All tasks completed." : history ? "No unfinished tasks." : "Add your first task above."}
             </p>
           )}
-          {hydrated && pending.map((t) => <TaskRow key={t.id} task={t} />)}
+          {hydrated && pending.map((t) => <TaskRow key={t.id} task={t} locked={!!history} />)}
         </Card>
 
         <Card className="px-5 py-4">
           <Eyebrow>Completed — {hydrated ? done.length : "–"}</Eyebrow>
           {hydrated && done.length === 0 && (
             <p className="py-6 text-center text-[13px] text-faint">
-              Completed tasks will show up here.
+              {history ? "No tasks completed." : "Completed tasks will show up here."}
             </p>
           )}
-          {hydrated && done.map((t) => <TaskRow key={t.id} task={t} />)}
+          {hydrated && done.map((t) => <TaskRow key={t.id} task={t} locked={!!history} />)}
         </Card>
       </div>
+      {hydrated && removed.length > 0 && <details className="mt-5 text-sm text-muted">
+        <summary className="cursor-pointer">Removed tasks ({removed.length})</summary>
+        {removed.map(t => <TaskRow key={t.id} task={t} locked />)}
+      </details>}
     </div>
   );
 }
