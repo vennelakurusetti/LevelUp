@@ -28,7 +28,6 @@ interface PomodoroState {
   settings: PomodoroSettings;
   sessions: PomodoroSession[];
   updateSettings: (s: Partial<PomodoroSettings>) => void;
-  logSession: (type: PomodoroSession["type"], durationMin: number) => void;
   clearHistory: () => void;
 }
 
@@ -44,19 +43,6 @@ export const usePomodoroStore = create<PomodoroState>()(
       sessions: [],
       updateSettings: (s) =>
         set((state) => ({ settings: { ...state.settings, ...s } })),
-      logSession: (type, durationMin) =>
-        set((state) => ({
-          sessions: [
-            ...state.sessions,
-            {
-              id: uid(),
-              dateISO: todayISO(),
-              type,
-              durationMin,
-              completedAt: new Date().toISOString(),
-            },
-          ],
-        })),
       clearHistory: () => set({ sessions: [] }),
     }),
     { name: "st-pomodoro" }
